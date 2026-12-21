@@ -45,17 +45,19 @@ Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay 
 
 ## Bước 3: lệnh due
 
-- Chế độ và mức hỏi trước đã dùng: ...
+- Chế độ và mức hỏi trước đã dùng: Planning (đọc kỹ kế hoạch trước khi sửa), hỏi trước khi chạy lệnh terminal và duyệt từng thay đổi tệp
 
 | Nguồn bằng chứng | Lệnh đã chạy | Kết quả đọc được |
 |---|---|---|
-| Bộ kiểm tra | `node kiem_tra.js 3` | ... |
-| Diff | ... | ... |
-| Chạy thật | ... | ... |
-| Bản lưu | `git diff --no-index ../ban_luu_b3.txt ../ban_sau_b3.txt` | ... |
+| Bộ kiểm tra | `node kiem_tra.js 3` | `20/20 tình huống đạt.` |
+| Diff | `git status --short`, `git diff --stat` | Chỉ ` M todo.js` (`33 insertions(+), 2 deletions(-)`) |
+| Chạy thật | `node todo.js due 2026-12-20`; `node todo.js due`; `node todo.js due 2026-13-40` | `due 2026-12-20` xếp `#1` (quá hạn), `#3` (quá hạn), `#2` (đúng hạn); `due` không ngày lấy hôm nay `2026-12-21` nên `#2` cũng thành quá hạn và `#4` không quá hạn; `due 2026-13-40` báo lỗi mã thoát `1` |
+| Bản lưu | `git diff --no-index ../ban_luu_b3.txt ../ban_sau_b3.txt` | Không in khác biệt (`DiffExitCode: 0`) |
 
 | Điều thấy | Quyết định | Vì sao |
 |---|---|---|
-| ... | ... | ... |
+| `todayLocal()` dùng `getFullYear()`, `getMonth() + 1`, `getDate()` theo giờ máy | Giữ | Không bị lệch ngày do múi giờ UTC như `toISOString().slice(0, 10)` |
+| `due(args)` lọc trên bản sao mới (`.filter().sort()`), không gọi `save(data)` | Giữ | Đúng thứ tự hạn tăng rồi `id` tăng, đảm bảo chỉ đọc và không đổi `todos.json` |
+| Chỉ sửa `todo.js`, bản lưu `ban_luu_b3.txt` và `ban_sau_b3.txt` giống hệt | Giữ | Không làm hỏng bất kỳ chức năng nào của Bước 1, Bước 2 và lệnh cũ |
 
-Số lượt gửi cho agent: ... | Số lần quay lui: ... | Bộ kiểm tra ngay khi agent báo xong: .../... | Sau khi xử lý: .../...
+Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay khi agent báo xong: 20/20 | Sau khi xử lý: 20/20
