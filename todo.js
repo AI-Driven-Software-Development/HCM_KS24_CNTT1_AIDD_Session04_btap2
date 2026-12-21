@@ -19,15 +19,47 @@ function fail(message) {
   process.exit(1);
 }
 
+function isValidDate(text) {
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return false;
+  }
+  const [y, m, d] = text.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
 function add(args) {
-  const title = args.join(' ').trim();
+  let due = null;
+  let titleArgs = args;
+
+  if (args[args.length - 1] === '--han') {
+    fail('Thiếu ngày sau --han (dạng YYYY-MM-DD).');
+  } else if (args.length >= 2 && args[args.length - 2] === '--han') {
+    due = args[args.length - 1];
+    if (!isValidDate(due)) {
+      fail(`Ngày hạn không hợp lệ: "${due}". Dùng dạng YYYY-MM-DD.`);
+    }
+    titleArgs = args.slice(0, -2);
+  } else if (args.includes('--han')) {
+    fail('Cờ --han <YYYY-MM-DD> phải đặt ở cuối lệnh add.');
+  }
+
+  const title = titleArgs.join(' ').trim();
   if (title === '') fail('Tên việc không được rỗng.');
   const data = load();
   const task = { id: data.nextId, title, done: false };
+  if (due !== null) {
+    task.due = due;
+  }
   data.tasks.push(task);
   data.nextId += 1;
   save(data);
-  console.log(`Đã thêm #${task.id}: ${task.title}`);
+  const dueSuffix = due !== null ? ` (hạn ${due})` : '';
+  console.log(`Đã thêm #${task.id}: ${task.title}${dueSuffix}`);
 }
 
 function list() {
@@ -55,6 +87,6 @@ function done(args) {
 const [command, ...args] = process.argv.slice(2);
 const commands = { add, list, done };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số>');
+  fail('Cách dùng: node todo.js add "<tên việc>" [--han YYYY-MM-DD] | list | done <số>');
 }
 commands[command](args);
