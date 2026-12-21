@@ -27,20 +27,21 @@ Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay 
 
 ## Bước 2: list hiện hạn
 
-- Chế độ và mức hỏi trước đã dùng: ...
+- Chế độ và mức hỏi trước đã dùng: Fast, hỏi trước khi chạy lệnh terminal và duyệt từng thay đổi tệp
 
 | Nguồn bằng chứng | Lệnh đã chạy | Kết quả đọc được |
 |---|---|---|
-| Bộ kiểm tra | `node kiem_tra.js 2` | ... |
-| Diff | ... | ... |
-| Chạy thật | ... | ... |
-| Bản lưu | `git diff --no-index ../ban_luu_b2.txt ../ban_sau_b2.txt` | ... |
+| Bộ kiểm tra | `node kiem_tra.js 2` | `14/14 tình huống đạt.` |
+| Diff | `git status --short`, `git diff --stat` | Chỉ ` M todo.js` (`2 insertions(+), 1 deletion(-)`) |
+| Chạy thật | `node todo.js add "A" --han 2026-12-20`; `node todo.js add "B"`; `node todo.js done 4`; `node todo.js list` | In đúng `#1`–`#3` cũ không có hạn, `#4 [x] A (hạn 2026-12-20)`, `#5 [ ] B` |
+| Bản lưu | `git diff --no-index ../ban_luu_b2.txt ../ban_sau_b2.txt` | Không in khác biệt (`DiffExitCode: 0`) |
 
 | Điều thấy | Quyết định | Vì sao |
 |---|---|---|
-| ... | ... | ... |
+| `const duePart = t.due ? \` (hạn ${t.due})\` : '';` | Giữ | Hiển thị đúng hạn cho việc có `due` (kể cả việc đã xong) và không in `(hạn undefined)` cho dữ liệu cũ |
+| Chỉ sửa 2 dòng trong hàm `list` của `todo.js`; `ban_luu_b2.txt` và `ban_sau_b2.txt` giống hệt | Giữ | Không ảnh hưởng hành vi của dữ liệu cũ và các lệnh `add`, `done` |
 
-Số lượt gửi cho agent: ... | Số lần quay lui: ... | Bộ kiểm tra ngay khi agent báo xong: .../... | Sau khi xử lý: .../...
+Số lượt gửi cho agent: 1 | Số lần quay lui: 0 | Bộ kiểm tra ngay khi agent báo xong: 14/14 | Sau khi xử lý: 14/14
 
 ## Bước 3: lệnh due
 
